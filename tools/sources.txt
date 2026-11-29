@@ -35,6 +35,7 @@ tools/bootstrap.sh
 tools/build/install.sh
 tools/legacy/run-windows.sh
 src/launcher/BedrockLauncher.swift
+src/launcher/Install.swift
 src/launcher/Music.swift
 src/launcher/Input.swift
 src/launcher/Skin.swift
@@ -133,6 +134,7 @@ src/worker/monitor.rs
 src/worker/preview.rs
 src/worker/graphics.rs
 src/worker/build.rs
+src/worker/dmg.rs
 src/worker/world.rs
 src/worker/source.rs
 src/worker/main.rs

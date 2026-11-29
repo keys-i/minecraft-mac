@@ -1,6 +1,5 @@
 import AppKit
 import CoreText
-import ImageIO
 import SceneKit
 
 enum Species: String, CaseIterable {
@@ -50,6 +49,7 @@ final class Mobs {
     private var clips: [String:Rig.Clip] = [:]
     private let variants = NSMapTable<SCNNode,NSNumber>(keyOptions:.weakMemory,valueOptions:.strongMemory)
     private var classics: [Species:SCNNode] = [:]
+    private var capeMaterial: SCNMaterial?
 
     init(assets: Assets) { self.assets = assets }
 
@@ -108,6 +108,41 @@ final class Mobs {
         return range.lowerBound+min(range.count-1,Int(Terrain.random(seed,0,seed:261)*Double(range.count)))
     }
 
+    private func tributeCape() throws -> SCNMaterial {
+        if let capeMaterial { return capeMaterial }
+        let imageWidth = 32, imageHeight = 48
+        let width = CGFloat(imageWidth), height = CGFloat(imageHeight)
+        guard let context = CGContext(data:nil,width:imageWidth,height:imageHeight,bitsPerComponent:8,bytesPerRow:imageWidth*4,
+            space:CGColorSpace(name:CGColorSpace.sRGB)!,bitmapInfo:CGImageAlphaInfo.premultipliedLast.rawValue) else {
+            throw AssetError.image
+        }
+        func fill(_ colour: UInt32, _ rect: CGRect) {
+            context.setFillColor(Landscape.colour(colour).cgColor)
+            context.fill(rect)
+        }
+        fill(0x8F1D1D,.init(x:0,y:0,width:width,height:height))
+        fill(0xB52B28,.init(x:2,y:2,width:width-4,height:height-4))
+        fill(0x6F1414,.init(x:2,y:2,width:width-4,height:3))
+        fill(0xF2C94C,.init(x:10,y:21,width:12,height:4))
+        fill(0xF2C94C,.init(x:10,y:25,width:3,height:6))
+        fill(0xF2C94C,.init(x:15,y:25,width:3,height:9))
+        fill(0xF2C94C,.init(x:20,y:25,width:3,height:6))
+        fill(0xFFF2A8,.init(x:12,y:22,width:2,height:2))
+        fill(0xFFF2A8,.init(x:18,y:22,width:2,height:2))
+        guard let image = context.makeImage() else { throw AssetError.image }
+        let material = SCNMaterial()
+        material.name = "technoblade-cape"
+        material.diffuse.contents = image
+        material.diffuse.magnificationFilter = .nearest
+        material.diffuse.minificationFilter = .nearest
+        material.diffuse.wrapS = .clamp
+        material.diffuse.wrapT = .clamp
+        material.lightingModel = .lambert
+        material.roughness.contents = 1
+        capeMaterial = material
+        return material
+    }
+
     func crown(_ pig: SCNNode) throws {
         guard let head = pig.childNode(withName:"head",recursively:true) else { throw AssetError.model }
         let bounds = head.boundingBox, width = bounds.max.x-bounds.min.x+0.08
@@ -142,30 +177,18 @@ final class Mobs {
         cape.position = .init((left+right)/2,top+0.025,forward>0 ? front-0.05 : back+0.05)
         cape.eulerAngles.x = forward * .pi/2
         pig.addChildNode(cape)
-        let cloth = try assets.texture("textures/blocks/wool_colored_red")
+        let cloth = try tributeCape()
         var parent = cape
         var folds: [SCNNode] = []
         for index in 0..<3 {
-            var mesh = Voxels()
-            mesh.cube(.init(capeWidth,capeHeight/3,1.0/64),at:.init(0,-capeHeight/6,0),material:cloth)
+            let uv = CGRect(x:0,y:1-Double(index)/3,width:1,height:-1.0/3)
+            mesh.cube(.init(capeWidth,capeHeight/3,1.0/64),at:.init(0,-capeHeight/6,0),material:cloth,
+                      textureUV:Array(repeating:uv,count:6))
             let fold = mesh.node("cape-fold-\(index)"); fold.categoryBitMask = 1
             if index>0 { fold.position.y = -capeHeight/3 }
             parent.addChildNode(fold)
             folds.append(fold)
             parent = fold
-        }
-        let logo = assets.data.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("scenery/Technoblade.png")
-        if let size = try? logo.resourceValues(forKeys:[.fileSizeKey]).fileSize, size<=1024*1024,
-           let source = CGImageSourceCreateWithURL(logo as CFURL,nil), CGImageSourceGetCount(source) == 1,
-           let image = CGImageSourceCreateImageAtIndex(source,0,nil), image.width<=1024, image.height<=1024 {
-            let material = SCNMaterial(); material.diffuse.contents = image; material.lightingModel = .lambert
-            material.diffuse.magnificationFilter = .nearest; material.diffuse.minificationFilter = .nearest
-            material.blendMode = .alpha; material.writesToDepthBuffer = false
-            let face = SCNPlane(width:capeWidth*0.85,height:capeWidth*0.85*Double(image.height)/Double(image.width))
-            face.firstMaterial = material
-            let emblem = SCNNode(geometry:face); emblem.name = "technoblade-emblem"; emblem.categoryBitMask = 1
-            emblem.position = .init(0,-capeHeight/6,-forward*0.011)
-            emblem.eulerAngles.y = forward>0 ? .pi : 0; folds[1].addChildNode(emblem)
         }
         var previous = pig.presentation.worldPosition, last = 0.0, phase = 0.0
         cape.runAction(.repeatForever(.customAction(duration:60) { [weak pig] _,time in

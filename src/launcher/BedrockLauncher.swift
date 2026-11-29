@@ -327,22 +327,50 @@ final class Launcher: ObservableObject {
     }
 }
 
+@MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    var launcher: Launcher?
+    let launcher = Launcher()
+    private var fallbackWindow: NSWindow?
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        DispatchQueue.main.asyncAfter(deadline:.now()+0.5) { [weak self] in
+            guard NSApp.windows.allSatisfy({ !$0.canBecomeMain }) else { return }
+            self?.present()
+        }
+    }
+
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-        guard launcher?.canCancel == true else { return .terminateNow }
+        guard launcher.canCancel else { return .terminateNow }
         let alert = NSAlert()
         alert.messageText = "Stop setup?"
         alert.informativeText = "You can continue later. Your game and saves will be kept."
         alert.addButton(withTitle: "Keep Going")
         alert.addButton(withTitle: "Stop Setup")
-        if alert.runModal() == .alertSecondButtonReturn { launcher?.cancel() }
+        if alert.runModal() == .alertSecondButtonReturn { launcher.cancel() }
         return .terminateCancel
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
-        if !hasVisibleWindows { sender.windows.first(where: { $0.canBecomeMain })?.makeKeyAndOrderFront(nil) }
+        guard !hasVisibleWindows else { return true }
+        if let window = sender.windows.first(where: { $0.canBecomeMain }) { window.makeKeyAndOrderFront(nil) }
+        else { present() }
         return true
+    }
+
+    private func present() {
+        if let fallbackWindow { fallbackWindow.makeKeyAndOrderFront(nil); return }
+        let window = NSWindow(contentRect:.init(x:0,y:0,width:1040,height:760),
+                              styleMask:[.titled,.closable,.miniaturizable,.resizable,.fullSizeContentView],
+                              backing:.buffered,defer:false)
+        window.title = launcherName
+        window.titleVisibility = .hidden
+        window.titlebarAppearsTransparent = true
+        window.isReleasedWhenClosed = false
+        window.contentView = NSHostingView(rootView:InstallGate(launcher:launcher))
+        window.center()
+        window.makeKeyAndOrderFront(nil)
+        fallbackWindow = window
+        NSApp.activate(ignoringOtherApps:true)
     }
 }
 
@@ -883,8 +911,8 @@ private struct DebugOverlay: View {
         let chunk = WorldData.key(x,z)
         let dx = sin(yaw), dz = -cos(yaw)
         let facing = abs(dx)>abs(dz) ? (dx>0 ? "east" : "west") : (dz>0 ? "south" : "north")
-        let version = Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String ?? "0.17.0"
-        let build = Bundle.main.object(forInfoDictionaryKey:"CFBundleVersion") as? String ?? "38"
+        let version = Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String ?? "0.17.14"
+        let build = Bundle.main.object(forInfoDictionaryKey:"CFBundleVersion") as? String ?? "40"
         return """
         Minecraft Launcher \(version) (\(build))
         XYZ \(String(format:"%.2f",point.x)) / \(String(format:"%.2f",point.y)) / \(String(format:"%.2f",point.z))
@@ -1247,7 +1275,7 @@ struct LauncherView: View {
                                 .accessibilityLabel("Developer Keys-i, open keysi.dev")
                             }
                             Spacer()
-                            Hover(anchor:.trailing) { _ in Text("v" + (Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String ?? "0.17.0")) }
+                            Hover(anchor:.trailing) { _ in Text("v" + (Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String ?? "0.17.14")) }
                         }.font(Blocks.type(max(24,20*scale))).foregroundStyle(.white)
                             .shadow(color:.black.opacity(0.6),radius:0,x:1,y:1)
                             .padding(.horizontal,24).padding(.bottom,16)
@@ -2079,16 +2107,15 @@ private struct LauncherMenus: Commands {
 @main
 struct BedrockLauncherApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
-    @StateObject private var launcher = Launcher()
     var body: some Scene {
-        Window(launcherName, id: "launcher") {
-            LauncherView(launcher: launcher)
-                .onAppear { delegate.launcher = launcher; NSApp.activate(ignoringOtherApps: true) }
+        WindowGroup(launcherName, id: "launcher") {
+            InstallGate(launcher: delegate.launcher)
+                .onAppear { NSApp.activate(ignoringOtherApps: true) }
                 .containerBackground(.black,for:.window)
         }
         .defaultSize(width: 1040, height: 760)
         .windowStyle(.hiddenTitleBar)
-        .commands { LauncherMenus(launcher: launcher) }
+        .commands { LauncherMenus(launcher: delegate.launcher) }
     }
 }
 

@@ -937,7 +937,7 @@ extension Structures {
                 }
             } else if ["pink_petals","wildflowers","leaf_litter"].contains(name) {
                 cube(.init(1,0,1),.init(0.5,0.0125,0.5),mask:16,sprite:true)
-            } else if Block.plant(name) || name == "pointed_dripstone" {
+            } else if Block.sprite(name) || name == "pointed_dripstone" {
                 let first = mesh.vertices.count, turn = SCNNode()
                 turn.position = .init(Double(p[0])+0.5,Double(p[1])+0.5,Double(p[2])+0.5); turn.eulerAngles.y = .pi/4
                 cube(.init(1,1,0),.init(0.5,0.5,0.5),mask:1,sprite:true)
