@@ -2,8 +2,6 @@
 .gitattributes
 README.md
 assets/README.md
-assets/dmg.svg
-assets/dmg.png
 assets/poster.webp
 assets/overworld.jpg
 assets/nether.jpg
@@ -37,6 +35,7 @@ tools/bootstrap.sh
 tools/build/install.sh
 tools/legacy/run-windows.sh
 src/launcher/BedrockLauncher.swift
+src/launcher/Install.swift
 src/launcher/Music.swift
 src/launcher/Input.swift
 src/launcher/Skin.swift

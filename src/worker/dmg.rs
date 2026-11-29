@@ -7,7 +7,7 @@ use std::process::Command;
 
 const VOLUME: &str = "Minecraft Launcher";
 
-pub fn create(root: &Path, app: &Path, output: &Path) -> Result<()> {
+pub fn create(app: &Path, output: &Path) -> Result<()> {
     verify(app)?;
     ensure!(
         !output.exists() && !output.is_symlink(),
@@ -17,19 +17,9 @@ pub fn create(root: &Path, app: &Path, output: &Path) -> Result<()> {
     fs::create_dir_all(parent)?;
     let stage = tempfile::tempdir_in(parent)?;
     let folder = stage.path().join("Install");
-    let background = folder.join(".background/poster.png");
-    fs::create_dir_all(
-        background
-            .parent()
-            .context("Missing background directory")?,
-    )?;
     let app_name = app.file_name().context("Missing app name")?;
     copy(app, &folder.join(app_name))?;
     symlink("/Applications", folder.join("Applications"))?;
-
-    // Use hand-authored pixel art; Finder disk-image backgrounds cannot animate
-    fs::copy(root.join("assets/dmg.png"), &background)
-        .context("Could not copy disk image artwork")?;
 
     let writable = stage.path().join("install-rw.dmg");
     execute(
@@ -61,13 +51,13 @@ on run argv
         set toolbar visible of diskWindow to false
         set statusbar visible of diskWindow to false
         set pathbar visible of diskWindow to false
-        set bounds of diskWindow to {100, 100, 885, 552}
+        set bounds of diskWindow to {100, 100, 820, 505}
         set viewOptions to icon view options of diskWindow
         set arrangement of viewOptions to not arranged
         set icon size of viewOptions to 96
-        set background picture of viewOptions to file ".background:poster.png" of volumeFolder
-        set position of item appName of volumeFolder to {200, 245}
-        set position of item "Applications" of volumeFolder to {590, 245}
+        set background color of viewOptions to {4626, 3598, 7710}
+        set position of item appName of volumeFolder to {180, 220}
+        set position of item "Applications" of volumeFolder to {540, 220}
         update volumeFolder without registering applications
         delay 1
         close diskWindow

@@ -685,7 +685,7 @@ pub fn run(root: &Path, mut args: Vec<String>) -> Result<()> {
                 .unwrap_or(root.join(format!("build/packaged/{NAME}.app")))
                 .canonicalize()?;
             let output = output.unwrap_or(root.join("build/Minecraft-Launcher.dmg"));
-            crate::dmg::create(root, &app, &output)?;
+            crate::dmg::create(&app, &output)?;
         }
         "--help" | "-h" => println!(
             "build launcher|test\nbuild app|preview [--output PATH] [--runtime-bundle APP/Contents/Resources]\nbuild verify [--app PATH]\nbuild dmg [--app PATH] [--output PATH]"

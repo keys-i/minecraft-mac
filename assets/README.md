@@ -13,8 +13,6 @@ removed — 356,088 bytes. Both images remain below the exporter's 2 MiB limit.
 Keep images individually listed in the source allowlist and give each meaningful
 alternative text
 
-`dmg.svg` is hand-authored pixel art, not AI-generated artwork. It uses an original bright block landscape with a creeper face, bee, dragon silhouette and motion trail. `dmg.png` is the 785 × 452 release raster generated from that SVG. Finder disk-image backgrounds cannot animate, so the composition conveys motion without claiming animation.
-
 ## Native scenery
 
 Version 0.9 uses original Minecraft models, textures and structure templates

@@ -8,6 +8,8 @@ import SwiftUI
 struct LauncherChecks {
     @MainActor static func main() throws {
         setbuf(stdout,nil)
+        precondition(Installer.fromImage(URL(fileURLWithPath:"/Volumes/Minecraft Launcher/Minecraft Mac Edition.app")))
+        precondition(!Installer.fromImage(URL(fileURLWithPath:"/Users/test/Applications/Minecraft Mac Edition.app")))
         try LightChecks.run()
         var budget = Frame.Budget()
         for _ in 0..<200 { _ = budget.sample(interval:1.0/30,seconds:0.1,target:1.0/60,hot:false) }
