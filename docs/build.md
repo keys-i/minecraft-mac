@@ -17,6 +17,8 @@ Cargo reuses an unchanged release executable; there is no Python interpreter, fr
 ./minecraft build dmg
 ```
 
+The DMG is the binary release artifact. The app bundle is an intermediate and is not published separately. Its Finder window uses hand-authored Minecraft-style pixel art, an Applications shortcut, and a deterministic icon layout.
+
 First-time developer setup downloads the pinned sources and several GB of separately licensed runtime/game files
 Use the Microsoft account that owns Minecraft for Windows when the sign-in window appears
 `bash tools/bootstrap.sh` retains the interactive Command Line Tools and Rosetta preparation path

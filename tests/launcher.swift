@@ -835,10 +835,11 @@ struct LauncherChecks {
         let side = NSBitmapImageRep(cgImage:grass[0].diffuse.contents as! CGImage)
         for x in 0..<side.pixelsWide {for y in 0..<side.pixelsHigh {precondition(side.colorAt(x:x,y:y)!.alphaComponent == 1,"Grass colour masks must not create transparent dirt")}}
         precondition(grass[0].name == "textures/blocks/grass_side" && pathTiles[4].name == "textures/blocks/grass_path_top")
-        for name in ["deadbush","dead_bush","reeds","sugar_cane","short_dry_grass","tall_dry_grass","pointed_dripstone","cave_vines"] {
+        for name in ["deadbush","dead_bush","reeds","sugar_cane","short_dry_grass","tall_dry_grass","pointed_dripstone","cave_vines","fire","soul_fire"] {
             let plant = try Structures.volume(name,source:["size":[1,1,1],"palette":[["Name":"minecraft:"+name]],"blocks":[["pos":[0,0,0],"state":0]]],assets:assets)
             precondition(plant.geometry?.sources(for:.vertex).first?.vectorCount == 8)
         }
+        precondition(Block(name:"fire").passable && Block(name:"fire").render == .cutout)
         let fieldChart = Chart(), fieldView = FlightView()
         let field = Expedition.Coordinator(chart:fieldChart,assets:assets,root:URL(fileURLWithPath:"/nonexistent-minecraft-fixture"))
         field.view = fieldView; field.initial = false
@@ -1092,6 +1093,9 @@ struct LauncherChecks {
         let crownPig = try factory.make(.pig); try factory.crown(crownPig)
         precondition(crownPig.childNode(withName:"technoblade-crown",recursively:true) != nil)
         precondition(crownPig.childNode(withName:"technoblade-cape",recursively:true)?.childNode(withName:"cape-fold-0",recursively:false) != nil)
+        let tribute = crownPig.childNode(withName:"cape-fold-0",recursively:true)!.geometry!.firstMaterial!
+        let tributeImage = tribute.diffuse.contents as! CGImage
+        precondition(tribute.name == "technoblade-cape" && tributeImage.height == 48)
         for species in [Species.pig,.cow,.sheep,.chicken,.wolf,.horse,.cat,.axolotl,.villager] {
             let baby = try factory.make(species,baby:true)
             precondition(baby.boundingBox.max.y>baby.boundingBox.min.y)
@@ -1484,6 +1488,9 @@ struct LauncherChecks {
                 if world.biomes[index] == .central {
                     let beam = scene.rootNode.childNode(withName:"crystal-healing-beam",recursively:false)!
                     let dragon = scene.rootNode.childNode(withName:"sky-resident",recursively:false)!
+                    var crystals = 0
+                    scene.rootNode.enumerateChildNodes { node,_ in if node.name == "ender_crystal" { crystals += 1 } }
+                    precondition(crystals == 10,"The central End island must retain every crystal")
                     precondition(!beam.isHidden,"Reduced Motion must retain the static healing connection")
                     SCNTransaction.flush()
                     let flight = SCNRenderer(device:nil,options:nil); flight.scene = scene; flight.isPlaying = true

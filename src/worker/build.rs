@@ -363,7 +363,7 @@ pub fn launcher(root: &Path, icon: Option<&Path>) -> Result<PathBuf> {
         ("CFBundlePackageType", "APPL"),
         ("CFBundleIconFile", "AppIcon"),
         ("CFBundleVersion", "40"),
-        ("CFBundleShortVersionString", "0.17.0"),
+        ("CFBundleShortVersionString", env!("CARGO_PKG_VERSION")),
         ("LSMinimumSystemVersion", "15.0"),
         (
             "BedrockProjectPath",
@@ -684,31 +684,8 @@ pub fn run(root: &Path, mut args: Vec<String>) -> Result<()> {
             let app = input
                 .unwrap_or(root.join(format!("build/packaged/{NAME}.app")))
                 .canonicalize()?;
-            verify(&app)?;
-            let output = output.unwrap_or(root.join("build/Minecraft-Launcher-preview.dmg"));
-            ensure!(
-                !output.exists() && !output.is_symlink(),
-                "Disk image already exists"
-            );
-            fs::create_dir_all(output.parent().context("Missing disk image parent")?)?;
-            let stage =
-                tempfile::tempdir_in(output.parent().context("Missing disk image parent")?)?;
-            let folder = stage.path().join("Install");
-            fs::create_dir(&folder)?;
-            copy(
-                &app,
-                &folder.join(app.file_name().context("Missing app name")?),
-            )?;
-            symlink("/Applications", folder.join("Applications"))?;
-            execute(
-                Command::new("hdiutil")
-                    .arg("create")
-                    .arg("-srcfolder")
-                    .arg(folder)
-                    .args(["-volname", NAME, "-format", "ULFO"])
-                    .arg(&output),
-            )?;
-            execute(Command::new("hdiutil").arg("verify").arg(output))?;
+            let output = output.unwrap_or(root.join("build/Minecraft-Launcher.dmg"));
+            crate::dmg::create(root, &app, &output)?;
         }
         "--help" | "-h" => println!(
             "build launcher|test\nbuild app|preview [--output PATH] [--runtime-bundle APP/Contents/Resources]\nbuild verify [--app PATH]\nbuild dmg [--app PATH] [--output PATH]"

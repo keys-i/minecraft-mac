@@ -2,6 +2,8 @@
 .gitattributes
 README.md
 assets/README.md
+assets/dmg.svg
+assets/dmg.png
 assets/poster.webp
 assets/overworld.jpg
 assets/nether.jpg
@@ -133,6 +135,7 @@ src/worker/monitor.rs
 src/worker/preview.rs
 src/worker/graphics.rs
 src/worker/build.rs
+src/worker/dmg.rs
 src/worker/world.rs
 src/worker/source.rs
 src/worker/main.rs

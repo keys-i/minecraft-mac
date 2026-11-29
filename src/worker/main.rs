@@ -1,6 +1,7 @@
 mod bench;
 mod build;
 mod cli;
+mod dmg;
 mod graphics;
 mod input;
 mod launcher;

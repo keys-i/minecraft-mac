@@ -883,8 +883,8 @@ private struct DebugOverlay: View {
         let chunk = WorldData.key(x,z)
         let dx = sin(yaw), dz = -cos(yaw)
         let facing = abs(dx)>abs(dz) ? (dx>0 ? "east" : "west") : (dz>0 ? "south" : "north")
-        let version = Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String ?? "0.17.0"
-        let build = Bundle.main.object(forInfoDictionaryKey:"CFBundleVersion") as? String ?? "38"
+        let version = Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String ?? "0.17.14"
+        let build = Bundle.main.object(forInfoDictionaryKey:"CFBundleVersion") as? String ?? "40"
         return """
         Minecraft Launcher \(version) (\(build))
         XYZ \(String(format:"%.2f",point.x)) / \(String(format:"%.2f",point.y)) / \(String(format:"%.2f",point.z))
@@ -1247,7 +1247,7 @@ struct LauncherView: View {
                                 .accessibilityLabel("Developer Keys-i, open keysi.dev")
                             }
                             Spacer()
-                            Hover(anchor:.trailing) { _ in Text("v" + (Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String ?? "0.17.0")) }
+                            Hover(anchor:.trailing) { _ in Text("v" + (Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String ?? "0.17.14")) }
                         }.font(Blocks.type(max(24,20*scale))).foregroundStyle(.white)
                             .shadow(color:.black.opacity(0.6),radius:0,x:1,y:1)
                             .padding(.horizontal,24).padding(.bottom,16)

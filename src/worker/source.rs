@@ -157,7 +157,7 @@ fn validate(name: &str, bytes: &[u8]) -> Result<()> {
                 "Invalid font table"
             );
         }
-    } else if name.ends_with(".jpg") || name.ends_with(".webp") {
+    } else if name.ends_with(".jpg") || name.ends_with(".webp") || name.ends_with(".png") {
         let jpeg = name.ends_with(".jpg")
             && bytes.starts_with(&[255, 216, 255])
             && bytes.ends_with(&[255, 217]);
@@ -169,8 +169,11 @@ fn validate(name: &str, bytes: &[u8]) -> Result<()> {
                 .iter()
                 .any(|magic| bytes[12..16] == **magic)
             && u32::from_le_bytes(bytes[4..8].try_into()?) as usize == bytes.len() - 8;
+        let png = name.ends_with(".png")
+            && bytes.starts_with(b"\x89PNG\r\n\x1a\n")
+            && bytes.ends_with(b"\0\0\0\0IEND\xaeB`\x82");
         ensure!(
-            bytes.len() <= 2 * 1024 * 1024 && (jpeg || webp),
+            bytes.len() <= 2 * 1024 * 1024 && (jpeg || webp || png),
             "Invalid source image: {name}"
         );
     } else {
